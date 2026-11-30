@@ -2,7 +2,7 @@
 name: agent-conventions
 description: Best practice for one person developing with several AI agents (Claude Code, Codex, Antigravity, Gemini CLI). Git — main/dev/task-branch roles, one worktree per task, merge into dev, clean up worktrees and merged branches right away, release only on request. Agent files — AGENTS.md and .agents/skills are the real copies, Claude Code gets relative symlinks. Use when starting, finishing, merging, cleaning up or releasing work in a Git repository, when setting up agent instruction files or Skills, or when the user says clean, 收尾 or wrap up.
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 
 # agent-conventions

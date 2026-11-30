@@ -45,7 +45,7 @@ ln -s "$h/.agents/skills/branch-flow" "$h/.codex/skills/branch-flow"; ln -s "$h/
 mkdir -p "$h/.agents/skills/agents-layout"; echo 0.2.0 > "$h/.agents/skills/agents-layout/.branch-flow"; mkdir -p "$h/.claude/skills"
 ln -s "$h/.agents/skills/agents-layout" "$h/.claude/skills/agents-layout"
 out="$(BRANCH_FLOW_HOME="$h" bash "$root/install.sh")"
-check "one skill installed to the shared folder" "$out" "installed agents: .*/agent-conventions \(0.3.0\)"
+check "one skill installed to the shared folder" "$out" "installed agents: .*/agent-conventions \(0\.3\.1\)"
 check "claude linked" "$out" "installed claude: .*/.claude/skills/agent-conventions"
 check "antigravity linked" "$out" "installed agy: .*/.gemini/config/skills/agent-conventions"
 check "antigravity legacy linked" "$out" "installed agy-legacy: .*/.gemini/antigravity/skills/agent-conventions"

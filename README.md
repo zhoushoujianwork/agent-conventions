@@ -45,7 +45,7 @@ The real copy goes to `~/.agents/skills/agent-conventions`. Tools that need thei
 | Claude Code | `~/.claude/skills` (link) |
 
 Options for `install.sh`:
-- `--ref v0.3.0` pins a release instead of `main`.
+- `--ref v0.3.1` pins a release instead of `main`.
 - `--only claude,agy` limits which tools get links.
 - `--copy` installs copies instead of links.
 - `--dry-run` shows what would happen.
