@@ -21,6 +21,7 @@ wins where it is stricter (for example "merge into dev only through a PR").
 | `vX.Y.Z` tag | a release | annotated tag on `main`; the release counts only when its assets are verified |
 
 No `dev` branch in the repository? Use the default branch instead. Do not invent a branch scheme.
+The examples use `origin/dev`. If the integration branch tracks a different remote, use its configured remote and upstream throughout.
 
 **Task lifecycle**
 
@@ -30,21 +31,24 @@ No `dev` branch in the repository? Use the default branch instead. Do not invent
    - Run the checks that cover the change.
    - Stage named files; never `git add -A` / `git add .`.
 3. **Merge:**
-   - Sync the branch with the latest `origin/dev`; resolve conflicts on the task branch.
-   - Re-check, merge into `dev` (or open a PR if the repo requires one), and push.
+   - Fetch the integration upstream. Rebase an unshared task branch when the upstream has moved. Use interactive rebase to drop inspected accidental commits on an unshared branch. For a shared branch that needs conflict resolution, merge the upstream into the task branch and resolve conflicts there.
+   - Re-run the relevant checks. When repository rules allow local integration, fast-forward local `dev` to its upstream, then merge the original task branch. Use `git merge --ff-only <task-branch>` for an unshared branch and ordinary `git merge <task-branch>` for a shared branch to preserve its history.
+   - Follow required PR and branch protection rules. Prefer a merge that preserves task commits when allowed. Reserve cherry-pick and squash for cases that need those strategies. Push and verify the upstream integration revision before cleanup.
    - Report "merged into dev at `<rev>`, waiting for release", never "released".
 4. **Clean up in the same turn:**
    ```bash
    git worktree remove ../<repo>-wt-<task>
    git branch -d fix/<task>
-   git push origin --delete fix/<task>
+   git push origin --delete fix/<task>  # If the task branch exists on the remote
    git worktree prune
    ```
    Remove a worktree only when all four hold:
    - no uncommitted or untracked files
    - no process uses it (`lsof +D`)
-   - the branch is contained in `origin/dev`
+   - the task branch tip is an ancestor of the verified upstream integration branch
    - no stash belongs to it
+
+   Delete the original task branch after the worktree is removed. If a required squash or cherry-pick changed the commit IDs, verify patch equivalence and inspect any remaining commits before cleanup. If `git branch -d` refuses, keep the local branch and its remote counterpart until the user authorizes deletion and a backup has been verified.
 
    Another session's leftovers, or anything that fails a check: list it and ask.
 5. **Release** only when the user names a version:
@@ -85,6 +89,8 @@ Run both read-only checks from this Skill's `scripts/` folder (installed at `~/.
 scripts/wt-status.sh -C <repo> --fetch      # worktrees and branches: REMOVABLE / KEEP / LONG-LIVED
 scripts/agents-layout.sh -C <repo>          # agent files: OK / MISSING / DUPLICATE / ADOPT / CONFLICT / BROKEN
 ```
+
+For an integration remote other than `origin`, fetch it separately and run `wt-status.sh` with `--base <upstream>` in place of `--fetch`.
 
 Then act only on what is safe:
 - Remove the `REMOVABLE` items that are yours, using the commands the report prints.
