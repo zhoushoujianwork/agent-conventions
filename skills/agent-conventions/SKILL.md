@@ -16,7 +16,7 @@ wins where it is stricter (for example "merge into dev only through a PR").
 | Branch | Holds | Rule |
 |---|---|---|
 | `main` | released code | never develop here; release builds come only from a pushed, clean `main` commit |
-| `dev` | integration | every change enters here first; the main checkout stays on `dev`, clean and equal to `origin/dev` |
+| `dev` | integration | every change enters here first; keep the main checkout current with `origin/dev` and preserve any local-only commits and work in progress |
 | `<type>/<task>` | one task | `feat/`, `fix/`, `docs/`, `chore/`; one task = one branch = one worktree |
 | `vX.Y.Z` tag | a release | annotated tag on `main`; the release counts only when its assets are verified |
 
@@ -28,12 +28,13 @@ The examples use `origin/dev`. If the integration branch tracks a different remo
 1. **Start:** `git fetch origin && git worktree add -b fix/<task> ../<repo>-wt-<task> origin/dev`. Never start from an unfetched local `dev`.
 2. **Develop** in that worktree only.
    - Make small commits, one thing each.
-   - Run the checks that cover the change.
+   - Verify every locally developed change on the local machine. Run the relevant tests or smoke checks against the local build and record the result. A passing remote CI run does not satisfy the local verification requirement. Use the repository's local install and acceptance procedures when the task calls for them, and report any local checks that remain blocked.
    - Stage named files; never `git add -A` / `git add .`.
 3. **Merge:**
    - Fetch the integration upstream. Rebase an unshared task branch when the upstream has moved. Use interactive rebase to drop inspected accidental commits on an unshared branch. For a shared branch that needs conflict resolution, merge the upstream into the task branch and resolve conflicts there.
    - Re-run the relevant checks. When repository rules allow local integration, fast-forward local `dev` to its upstream, then merge the original task branch. Use `git merge --ff-only <task-branch>` for an unshared branch and ordinary `git merge <task-branch>` for a shared branch to preserve its history.
    - Follow required PR and branch protection rules. Prefer a merge that preserves task commits when allowed. Reserve cherry-pick and squash for cases that need those strategies. Push and verify the upstream integration revision before cleanup.
+   - After a PR lands in `dev`, fetch the integration remote and update the main checkout's local `dev` in the same turn. Fast-forward when possible and verify that the fetched upstream tip is an ancestor of local `dev`. If the branch has diverged, preserve local-only commits and uncommitted work, then integrate the upstream changes under the repository's rules. Report a blocker if the checkout cannot be updated safely.
    - Report "merged into dev at `<rev>`, waiting for release", never "released".
 4. **Clean up in the same turn:**
    ```bash
@@ -100,7 +101,8 @@ Then act only on what is safe:
 - List everything else (`KEEP`, `CONFLICT`, `BROKEN`, other sessions' items) for the user.
 
 **Done means:**
-- the change is merged into `dev` and pushed, and the `dev` revision is noted
+- the change is merged into `dev` and its revision is noted, with the remote push verified when authorized
 - my worktree and task branch are gone
-- the main checkout is on `dev`, clean, and equal to `origin/dev`
+- the main checkout is on `dev` and includes the verified `origin/dev` tip, with pre-existing local work preserved
+- locally developed changes have local verification results or a specific blocker
 - leftovers are listed for the user
