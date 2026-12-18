@@ -62,6 +62,8 @@ The examples use `origin/dev`. If the integration branch tracks a different remo
 - Before merging into `dev`, check whether it moved since your base.
 - No `git reset --hard`, no force push, no rewriting shared history unless the user asks for exactly that.
 - Shared builds and installs come from the main checkout's clean `dev` or `main`, never from a task worktree.
+- For dev or preview builds intended for delivery, fetch the configured integration upstream and build from a clean checkout of its latest commit. Ship all features and fixes merged into that commit together. Do not package a task branch or cherry-pick only the current task's changes for delivery.
+- Before handing off a dev build, fetch again. If the integration upstream has advanced, rebuild from the new tip and verify the artifact's source commit before delivery.
 
 ## 2. Agent files: one real copy, links for the rest
 
