@@ -119,4 +119,4 @@ if [ -n "$safe_cmds" ]; then
 else
   echo "Nothing is safe to remove automatically."
 fi
-echo "KEEP items: ask the owner first. Squash-merged branches show not-in-base: confirm the PR before deleting."
+echo "KEEP items: review blockers and PR history before cleanup. Before release, check all project PRs and worktrees. One dirty task worktree may remain."

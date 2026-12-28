@@ -12,6 +12,7 @@ The rules are in [`skills/agent-conventions/SKILL.md`](skills/agent-conventions/
 - Finished work is merged into `dev` and reported as "merged, waiting for release", never "released".
 - The task's worktree and branch are **removed in the same turn**, after four safety checks.
 - Releases happen only when a person names a version: `dev` → `main` → annotated tag → verified assets.
+- Before release, review all project worktrees and PRs, integrate ready changes, and clean up merged tasks across sessions. One unfinished worktree may remain. Preserve and report any additional blockers before publishing.
 
 **Agent files**
 - `AGENTS.md` and `.agents/skills/` are the real files; Codex, Antigravity and Gemini CLI read them directly.
@@ -98,6 +99,6 @@ MIT licensed.
 ---
 
 **中文简介**：一个给“个人 + 多个 AI Agent”工程开发用的最佳实践 Skill，叫 `agent-conventions`。
-- **Git**：`main` 放发布，`dev` 做集成；每个任务用独立分支和 worktree，合入 `dev` 后同一轮回收；只有人指定版本时才发布。
+- **Git**：`main` 放发布，`dev` 做集成；每个任务用独立分支和 worktree，合入 `dev` 后同一轮回收；只有人指定版本时才发布。发版前盘点全项目 worktree 和 PR，合并符合条件的改动，清理已合入的任务分支和工作树。可保留一个有未提交改动的工作树，其他阻塞先保留并说明，解决后再发布。
 - **Agent 文件**：`AGENTS.md` 和 `.agents/skills` 是唯一真实副本，Claude Code 用相对软链接入。
 - **收尾**：在仓库里说“clean”“收尾”或“wrap up”时，同时运行两项检查。
