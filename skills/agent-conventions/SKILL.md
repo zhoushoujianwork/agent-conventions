@@ -51,15 +51,16 @@ The examples use `origin/dev`. If the integration branch tracks a different remo
 
    Delete the original task branch after the worktree is removed. If a required squash or cherry-pick changed the commit IDs, verify patch equivalence and inspect any remaining commits before cleanup. If `git branch -d` refuses, keep the local branch and its remote counterpart until the user authorizes deletion and a backup has been verified.
 
-   Another session's leftovers, or anything that fails a check: list it and ask.
+   Outside a release sweep, list other sessions' leftovers and failed checks for the user.
 5. **Release** only when the user names a version:
-   1. Merge a verified `dev` into `main`.
-   2. Build from a clean `main` checkout.
-   3. Create an annotated tag and publish.
-   4. Verify the published assets.
+   1. Before cutting the release, run both checks in §3 for the **entire project**. Inventory all task worktrees (including older sessions), local and remote task branches and project PRs targeting integration. Match each PR to its branch and current head. Check merged, closed and open PRs, including PRs without a local checkout.
+   2. Review outstanding diffs against the fetched integration tip. Verify squash or cherry-pick equivalents by content. For finished, in-scope changes, run local checks and integrate through the existing PR or create a project PR when required. Respect approvals, CI and branch protection. Never reopen rejected work or merge drafts, unrelated changes or unresolved conflicts just to empty the list.
+   3. Fetch again and sync the main checkout. Remove every verified, inactive, integrated task worktree and its merged branches under step 4, even from earlier sessions. Verify the remote head has no additional commits before deleting it. Preserve active work and stashes. **One task worktree with uncommitted changes may remain** outside the release. Never discard, stash or commit unfinished work to meet the limit.
+   4. Re-run the inventory before building. If more than one dirty task worktree remains, an intended change is blocked, or other task worktrees cannot be safely cleared, preserve them and resolve the exceptions with the user before publishing. Report any retained paths, PRs and reasons.
+   5. Merge verified integration into `main`, push, build from its clean revision, tag and publish. Verify the assets and report the final worktree and PR status.
 
 **Working beside other agents**
-- One writer per set of files at a time; never touch another session's worktree.
+- One writer per set of files at a time; preserve other sessions' active worktrees. The release sweep covers inactive leftovers.
 - Before merging into `dev`, check whether it moved since your base.
 - No `git reset --hard`, no force push, no rewriting shared history unless the user asks for exactly that.
 - Shared builds and installs come from the main checkout's clean `dev` or `main`, never from a task worktree.
@@ -96,7 +97,7 @@ scripts/agents-layout.sh -C <repo>          # agent files: OK / MISSING / DUPLIC
 For an integration remote other than `origin`, fetch it separately and run `wt-status.sh` with `--base <upstream>` in place of `--fetch`.
 
 Then act only on what is safe:
-- Remove the `REMOVABLE` items that are yours, using the commands the report prints.
+- During a release follow §1 step 5. Otherwise remove the `REMOVABLE` items that are yours, using the commands the report prints.
 - Fix `MISSING`, `DUPLICATE` and `ADOPT` items with `agents-layout.sh --apply`, on a task branch.
 - List everything else (`KEEP`, `CONFLICT`, `BROKEN`, other sessions' items) for the user.
 
