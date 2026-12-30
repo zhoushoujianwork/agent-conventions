@@ -8,7 +8,8 @@ The rules are in [`skills/agent-conventions/SKILL.md`](skills/agent-conventions/
 
 **Git**
 - `main` holds releases and `dev` integrates.
-- Every task gets its own branch **and worktree** from `origin/dev`.
+- Every task gets its own branch **and worktree** from `origin/dev`, including small fixes. Keep the primary checkout on `dev` for integration.
+- Projects can opt into a local delivery queue. After verifying the remote merge, notify the project’s service and report delivery status separately. The service can build from a read-only snapshot of the verified commit. A push to `main` alone never authorizes a release.
 - Finished work is merged into `dev` and reported as "merged, waiting for release", never "released".
 - The task's worktree and branch are **removed in the same turn**, after four safety checks.
 - Releases happen only when a person names a version: `dev` → `main` → annotated tag → verified assets.
@@ -100,5 +101,6 @@ MIT licensed.
 
 **中文简介**：一个给“个人 + 多个 AI Agent”工程开发用的最佳实践 Skill，叫 `agent-conventions`。
 - **Git**：`main` 放发布，`dev` 做集成；每个任务用独立分支和 worktree，合入 `dev` 后同一轮回收；只有人指定版本时才发布。发版前盘点全项目 worktree 和 PR，合并符合条件的改动，清理已合入的任务分支和工作树。可保留一个有未提交改动的工作树，其他阻塞先保留并说明，解决后再发布。
+- **本机交付**：主工作区固定在 `dev` 做集成，小修复也用独立分支和工作树。项目显式启用后，核对远端合并提交，再通知本机队列。交付服务从固定提交的只读快照构建，合并结果和安装状态分别报告。正式版仍须明确授权具体版本。
 - **Agent 文件**：`AGENTS.md` 和 `.agents/skills` 是唯一真实副本，Claude Code 用相对软链接入。
 - **收尾**：在仓库里说“clean”“收尾”或“wrap up”时，同时运行两项检查。

@@ -26,7 +26,7 @@ The examples use `origin/dev`. If the integration branch tracks a different remo
 **Task lifecycle**
 
 1. **Start:** `git fetch origin && git worktree add -b fix/<task> ../<repo>-wt-<task> origin/dev`. Never start from an unfetched local `dev`.
-2. **Develop** in that worktree only.
+2. **Develop** in that task branch and worktree only, even for a one-line fix or documentation change. Reserve the primary checkout for integration on `dev`. Keep it on that branch during builds and releases. Use a separate checkout for release operations on `main`.
    - Make small commits, one thing each.
    - Verify every locally developed change on the local machine. Run the relevant tests or smoke checks against the local build and record the result. A passing remote CI run does not satisfy the local verification requirement. Use the repository's local install and acceptance procedures when the task calls for them, and report any local checks that remain blocked.
    - Stage named files; never `git add -A` / `git add .`.
@@ -35,6 +35,7 @@ The examples use `origin/dev`. If the integration branch tracks a different remo
    - Re-run the relevant checks. When repository rules allow local integration, fast-forward local `dev` to its upstream, then merge the original task branch. Use `git merge --ff-only <task-branch>` for an unshared branch and ordinary `git merge <task-branch>` for a shared branch to preserve its history.
    - Follow required PR and branch protection rules. Prefer a merge that preserves task commits when allowed. Reserve cherry-pick and squash for cases that need those strategies. Push and verify the upstream integration revision before cleanup.
    - After a PR lands in `dev`, fetch the integration remote and update the main checkout's local `dev` in the same turn. Fast-forward when possible and verify that the fetched upstream tip is an ancestor of local `dev`. If the branch has diverged, preserve local-only commits and uncommitted work, then integrate the upstream changes under the repository's rules. Report a blocker if the checkout cannot be updated safely.
+   - If the project has opted into local delivery, follow the handoff below after verifying the upstream revision. This applies to both direct pushes and merged PRs.
    - Report "merged into dev at `<rev>`, waiting for release", never "released".
 4. **Clean up in the same turn:**
    ```bash
@@ -57,15 +58,21 @@ The examples use `origin/dev`. If the integration branch tracks a different remo
    2. Review outstanding diffs against the fetched integration tip. Verify squash or cherry-pick equivalents by content. For finished, in-scope changes, run local checks and integrate through the existing PR or create a project PR when required. Respect approvals, CI and branch protection. Never reopen rejected work or merge drafts, unrelated changes or unresolved conflicts just to empty the list.
    3. Fetch again and sync the main checkout. Remove every verified, inactive, integrated task worktree and its merged branches under step 4, even from earlier sessions. Verify the remote head has no additional commits before deleting it. Preserve active work and stashes. **One task worktree with uncommitted changes may remain** outside the release. Never discard, stash or commit unfinished work to meet the limit.
    4. Re-run the inventory before building. If more than one dirty task worktree remains, an intended change is blocked, or other task worktrees cannot be safely cleared, preserve them and resolve the exceptions with the user before publishing. Report any retained paths, PRs and reasons.
-   5. Merge verified integration into `main`, push, build from its clean revision, tag and publish. Verify the assets and report the final worktree and PR status.
+   5. Merge verified integration into `main`, push and verify the remote commit. Build from its clean revision using the project’s release process, including the local handoff below if enabled. Tag and publish only within the authorized scope. Verify the assets and report the final worktree and PR status.
 
 **Working beside other agents**
 - One writer per set of files at a time; preserve other sessions' active worktrees. The release sweep covers inactive leftovers.
 - Before merging into `dev`, check whether it moved since your base.
 - No `git reset --hard`, no force push, no rewriting shared history unless the user asks for exactly that.
-- Shared builds and installs come from the main checkout's clean `dev` or `main`, never from a task worktree.
-- For dev or preview builds intended for delivery, fetch the configured integration upstream and build from a clean checkout of its latest commit. Ship all features and fixes merged into that commit together. Do not package a task branch or cherry-pick only the current task's changes for delivery.
-- Before handing off a dev build, fetch again. If the integration upstream has advanced, rebuild from the new tip and verify the artifact's source commit before delivery.
+- Shared builds and installs must use the verified, pushed integration or release commit. Use a clean checkout or a temporary read-only snapshot pinned to that commit. Keep build outputs separate. Never package a task worktree or cherry-pick just your changes for shared delivery.
+- Fetch the configured upstream before building and again before installation. For Dev, deliver the latest integration tip including changes from other tasks. If the tip advances, discard the stale build and let the designated builder handle the new tip. For a release, stop on a commit or version mismatch.
+
+**Optional local delivery**
+
+- Enable this only where the project explicitly opts in and defines the handoff. Other repositories retain their existing procedures. Honor a user request to pause delivery or keep work local.
+- After successful checks and remote verification, use the project's notification command from the primary checkout or verify its automatic trigger. Confirm queue acceptance or a documented skip. The local service owns packaging and installation. Do not run a competing build, restart the app from a task agent or retry a superseded request.
+- For an enabled desktop project, follow `deskloop` and the project rules for scheduling, signing, installation, rollback and verification. An ordinary `main` push never authorizes a release. Only request release delivery for an explicitly authorized version at the verified `main` commit. Local installation and external publishing have separate scopes.
+- Keep Git cleanup independent of queued work. Report the verified merge SHA and delivery status separately. If the user requested delivery, verify the installed revision and running app before reporting success. Report handoff failures without undoing a verified merge.
 
 ## 2. Agent files: one real copy, links for the rest
 
